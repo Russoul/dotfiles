@@ -20,6 +20,9 @@ require('neo-tree').setup({
       -- `i` is "up" in your movement layout; neo-tree uses it for file details by default.
       ['i'] = 'none',
       ['I'] = 'show_file_details',
+      -- `e` toggles auto_expand_width per pane, which then pins the pane at its
+      -- longest line and undoes every drag narrower than that.
+      ['e'] = 'none',
       -- <C-b> toggles the sidebar everywhere, including from inside it
       -- (neo-tree's default here is "scroll preview up").
       ['<C-b>'] = 'close_window',

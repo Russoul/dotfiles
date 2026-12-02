@@ -225,8 +225,8 @@ require("lazy").setup({
         {
           "<leader>wj",
           function()
-            -- Unlike the defaults (kept for neo-tree), jumping may target the
-            -- file tree and terminals too.
+            -- Unlike the defaults (used by neo-tree), jumping may target the
+            -- file tree too.
             local win = require('window-picker').pick_window({
               filter_rules = { bo = { filetype = { 'notify', 'snacks_notif' }, buftype = {} } },
             })
@@ -238,7 +238,9 @@ require("lazy").setup({
         },
       },
       config = function()
-        require('window-picker').setup()
+        -- Terminals are pickable (the plugin skips them by default), so neo-tree's
+        -- `w` can open a file in a terminal window.
+        require('window-picker').setup({ filter_rules = { bo = { buftype = {} } } })
       end,
     },
     require('fzf-lua-plugin'),
