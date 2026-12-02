@@ -43,7 +43,6 @@
       "magic-wormhole"
       "mimalloc"
       "moreutils"
-      "neovim"
       "openjdk"
       "pkgconf"
       "rclone"
