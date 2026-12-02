@@ -210,6 +210,7 @@ M.map = {
   {"^e" , "ᵉ"},
   {"^t" , "ᵗ"},
   {"^l" , "ˡ"},
+  {"^s" , "ˢ"},
 
   -- Math
   {"sqrt"         , "√"},
@@ -337,6 +338,7 @@ M.map = {
   {"tick"          , "✔"},
   {"cross"         , "✗"},
   {"prime"         , "′"},
+  {"pr"            , "′"},
   {"`"             , "‘"},
   {"'"             , "‛"},
   {"ntilde"        , "≁"},
@@ -379,6 +381,8 @@ M.map = {
   {"^N", "ᴺ"},
   {"^T", "ᵀ"},
   {"^D", "ᴰ"},
+  {"qtarget", "𝒰"},
+  {"qtargets", "𝒰̄"},
   {"qctxphi", "Φ"},
   {"qty", "𝔄"},
   {"qelim", "ℰ"},
@@ -396,9 +400,12 @@ M.map = {
   {"qvar", "⬡"},
   {"qid", "𝕚𝕕"},
   {"qwk", "⇑"},
+  {"qrem", "∖"},
+  {"qisp", "ī"},
   {"qsub", "ς"},
-  {"lvl"   , "ℓ"},
-  {"ltelvl"   , "≼"},
+  {"lvl", "ℓ"},
+  {"ltelvl", "≼"},
+  {"ups", "υ"}
 }
 
 vim.keymap.set({ 'i', 'c', 't' }, '<C-]>', function() require("abbrev-expand").expand() end)
