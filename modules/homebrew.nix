@@ -51,6 +51,7 @@
       "sbt"
       "scala-cli"
       { name = "shpool"; restart_service = "changed"; }
+      "tmux"
       "typst"
       "vscode-langservers-extracted"
       "yaml-language-server"
