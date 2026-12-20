@@ -23,10 +23,17 @@ require('haskell-tools.config.internal').hls.cmd = function()
   if HTConfig.hls.debug then
     table.insert(hls, '--debug')
   end
+  -- Inside a nix shell, prefer the shell's own `haskell-language-server`: it
+  -- matches the project's GHC. Shells that ship no wrapper would otherwise
+  -- fall through to Homebrew's wrapper, which only knows Homebrew's GHCs.
+  local args = vim.list_slice(hls, 2)
+  local pick = 'if command -v haskell-language-server >/dev/null; then exec haskell-language-server "$@"; '
+    .. 'else exec haskell-language-server-wrapper "$@"; fi'
   if vim.uv.fs_stat(root .. '/flake.nix') then
-    return vim.list_extend({ 'nix', 'develop', root, '--command' }, hls)
+    return vim.list_extend({ 'nix', 'develop', root, '--command', 'sh', '-c', pick, 'hls' }, args)
   elseif vim.uv.fs_stat(root .. '/shell.nix') then
-    local escaped = vim.tbl_map(vim.fn.shellescape, hls)
+    local inner = vim.list_extend({ 'sh', '-c', pick, 'hls' }, args)
+    local escaped = vim.tbl_map(vim.fn.shellescape, inner)
     return { 'nix-shell', root .. '/shell.nix', '--run', table.concat(escaped, ' ') }
   end
   return hls
