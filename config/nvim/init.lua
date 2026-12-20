@@ -359,6 +359,9 @@ vim.cmd [[nnoremap i <Up>]]
 vim.cmd [[vnoremap k <Down>]]
 vim.cmd [[vnoremap j <Left>]]
 vim.cmd [[vnoremap i <Up>]]
+-- Neovim 0.12+ maps `in` in visual mode (select child treesitter node);
+-- with notimeout it makes `i` wait for the next key.
+pcall(vim.keymap.del, 'x', 'in')
 vim.cmd [[vnoremap I i]]
 vim.cmd [[nnoremap h i]]
 vim.cmd [[vnoremap h i]]
