@@ -11,3 +11,12 @@
   dark = true      # or light = true, or omit for auto-detection
 [merge]
   conflictStyle = zdiff3
+# GitHub HTTPS credentials come from gh's login (as `gh auth setup-git` writes
+# them), not the macOS Keychain, which stays locked in SSH sessions.
+# The empty helper drops the system osxkeychain helper for these hosts.
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
