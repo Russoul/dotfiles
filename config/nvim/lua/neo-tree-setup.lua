@@ -37,7 +37,8 @@ require('neo-tree').setup({
     },
   },
   filesystem = {
-    -- Neovim's dir.lua owns directory buffers (`nvim .`, `:e dir`); neo-tree stays a sidebar.
+    -- Neovim's dir.lua owns directory buffers (`:e dir`, `-`); neo-tree stays a sidebar.
+    -- `nvim <dir>` is the exception, handled below.
     hijack_netrw_behavior = 'disabled',
     -- Highlight and reveal the current file as you move between buffers.
     follow_current_file = { enabled = true },
@@ -61,3 +62,26 @@ vim.keymap.set('n', '<C-b>', function()
   -- dies with the float ("Invalid window id", then E95 on every later toggle in the tab).
   require('neo-tree.command').execute({ toggle = true, reveal = vim.bo.buftype == '' })
 end, { silent = true, desc = 'Neo-tree: toggle sidebar' })
+
+-- `nvim <dir>` opens neo-tree on that directory beside an empty window, as neo-tree's
+-- own netrw hijack would. Only at startup: that hijack would also take every later
+-- directory buffer (`:e dir`, `-`) from dir.lua, so it stays disabled above.
+local startup_arg = vim.fn.argc() == 1 and vim.fn.argv(0) or nil
+if vim.v.vim_did_enter == 0 and startup_arg and vim.fn.isdirectory(startup_arg) == 1 then
+  local startup_dir = vim.fn.fnamemodify(startup_arg, ':p')
+  vim.api.nvim_create_autocmd('VimEnter', {
+    once = true,
+    desc = 'Open neo-tree for a directory argument',
+    callback = function()
+      -- After dir.lua's own VimEnter handler has turned the argument into a listing.
+      vim.schedule(function()
+        local dir_buf = vim.api.nvim_get_current_buf()
+        if vim.fn.isdirectory(vim.api.nvim_buf_get_name(dir_buf)) == 1 then
+          vim.cmd('enew')
+          pcall(vim.api.nvim_buf_delete, dir_buf, { force = true })
+        end
+        require('neo-tree.command').execute({ action = 'focus', source = 'filesystem', dir = startup_dir })
+      end)
+    end,
+  })
+end
