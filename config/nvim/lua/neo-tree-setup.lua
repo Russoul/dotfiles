@@ -12,12 +12,22 @@
 --   I     file details (moved from `i`, which stays your "up")
 --   <C-b> or q   close the sidebar
 
+-- Git column with nvim-tree's icons (✓ ✗ ★ ...) instead of neo-tree's; see the module.
+local git_icons = { git_status = require('neo-tree-git-icons').component }
+
 require('neo-tree').setup({
   -- document_symbols: the current buffer's outline, from its language server
   -- (for .nspec, sections and rules; `:Neotree document_symbols`).
   sources = { 'filesystem', 'buffers', 'git_status', 'document_symbols' },
   -- Close Neovim's last window cleanly instead of leaving only the tree open.
   close_if_last_window = true,
+  -- nvim-tree's other icons where they differ: plain empty folders, ● for unsaved changes.
+  default_component_configs = {
+    icon = { folder_empty = '\u{F114}', folder_empty_open = '\u{F115}' },
+    modified = { symbol = '● ' },
+  },
+  buffers = { components = git_icons },
+  git_status = { components = git_icons },
   window = {
     mappings = {
       -- `i` is "up" in your movement layout; neo-tree uses it for file details by default.
@@ -38,6 +48,7 @@ require('neo-tree').setup({
     },
   },
   filesystem = {
+    components = git_icons,
     window = {
       mappings = {
         -- Up a directory, as `-` was in oil and dir.lua listings.
