@@ -1,9 +1,11 @@
--- neo-tree: a sidebar tree for project overview. File operations are oil's job (`-`).
+-- neo-tree: a sidebar tree for project overview, and where file operations happen.
+-- Directory buffers (`nvim .`, `:e dir`, `-`) are Neovim's read-only dir.lua (lua/dir-setup.lua).
 --
 -- Keys inside the tree (? lists them all):
 --   <CR>  open / expand            <BS>  go up a directory      .   make this the root
 --   s     open in vsplit           S     open in split          t   open in new tab
---   a     add file (end with / for a dir)    r rename    d delete    m move    c copy
+--   a     add file (end with / for a dir)    r rename    m move    c copy    p paste
+--   d     move to the macOS Trash (as oil did)   u undo it   U restore from trash
 --   H     toggle hidden files      /     fuzzy-filter the tree  P   toggle preview
 --   <     previous source          >     next source (filesystem, buffers, git status, symbols)
 --   I     file details (moved from `i`, which stays your "up")
@@ -29,14 +31,17 @@ require('neo-tree').setup({
       -- Toggle at once: the global <Space>… maps (Spider motions, join, jumps,
       -- haskell-tools) mean nothing in the tree, so <Space> need not wait for them.
       ['<space>'] = { 'toggle_node', nowait = true },
+      -- Deleting goes to the Trash, as it did in oil (delete_to_trash); `u` undoes it.
+      -- Nothing in the tree deletes for good; empty the Trash for that.
+      ['d'] = 'trash',
     },
   },
   filesystem = {
-    -- oil.nvim owns directory buffers (`nvim .`, `:e dir`); neo-tree stays a sidebar.
+    -- Neovim's dir.lua owns directory buffers (`nvim .`, `:e dir`); neo-tree stays a sidebar.
     hijack_netrw_behavior = 'disabled',
     -- Highlight and reveal the current file as you move between buffers.
     follow_current_file = { enabled = true },
-    -- Refresh on filesystem changes (e.g. edits made through oil or a shell).
+    -- Refresh on filesystem changes (e.g. edits made from a shell).
     use_libuv_file_watcher = true,
     filtered_items = {
       hide_dotfiles = false,
@@ -51,7 +56,7 @@ require('neo-tree').setup({
 
 -- Same key nvim-tree used.
 vim.keymap.set('n', '<C-b>', function()
-  -- Reveal only real files. For a shpool://, oil:// etc. buffer neo-tree asks to change cwd,
+  -- Reveal only real files. For a shpool:// buffer, a dir.lua listing etc. neo-tree asks to change cwd,
   -- opens the split from that prompt's float without waiting for an answer, and the split
   -- dies with the float ("Invalid window id", then E95 on every later toggle in the tab).
   require('neo-tree.command').execute({ toggle = true, reveal = vim.bo.buftype == '' })

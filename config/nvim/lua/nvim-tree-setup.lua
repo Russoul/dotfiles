@@ -61,7 +61,7 @@ end
 
 require("nvim-tree").setup {
   on_attach = nvim_tree_my_on_attach,
-  -- Leave directory buffers (`nvim .`, `:e dir`) to oil.nvim
+  -- Leave directory buffers (`nvim .`, `:e dir`) to Neovim's built-in dir.lua
   hijack_directories = {
     enable = false,
   },

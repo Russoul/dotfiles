@@ -104,7 +104,9 @@ require("lazy").setup({
     { 'https://tpope.io/vim/repeat.git',                commit = '24afe922e6a05891756ecf331f39a1f6743d3d5a' },
     -- Nice directory tree view (switched off in favour of neo-tree; set enabled = true to bring it back)
     { 'kyazdani42/nvim-tree.lua',                       commit = '478c69c0fe253caea88de9c5e138bfa77395a59a', enabled = false },
-    -- Sidebar file tree: project overview, git status, follows the current file
+    -- Sidebar file tree: project overview, git status, follows the current file, and
+    -- file operations (create, rename, move, copy, trash). Directory buffers (`nvim .`,
+    -- `:e dir`, `-`) are Neovim's built-in dir.lua; see lua/dir-setup.lua.
     {
       'nvim-neo-tree/neo-tree.nvim',
       branch = 'main',
@@ -112,15 +114,6 @@ require("lazy").setup({
       lazy = false,
       config = function()
         require('neo-tree-setup')
-      end,
-    },
-    -- Directories as editable buffers: rename, move, create, delete by editing text, then :w
-    {
-      'stevearc/oil.nvim',
-      -- Not lazy-loaded: it has to be ready to take over `nvim <dir>` at startup.
-      lazy = false,
-      config = function()
-        require('oil-setup')
       end,
     },
     -- The best theme ever (subjectively of course) !
@@ -532,6 +525,10 @@ vim.cmd [[nnoremap <silent> <C-w>t :ToggleTerm<CR>]]
 ------------  Nvim Tree ---------------
 -- Switched off (see the plugin spec); neo-tree replaces it, configured in lua/neo-tree-setup.lua.
 -- require('nvim-tree-setup')
+
+------------  Directory buffers ---------------
+-- Neovim's built-in dir.lua: `-` opens the current file's directory, plus tab-cwd keys.
+require('dir-setup')
 
 ------------ LEAP -------------
 require('leap-setup')

@@ -118,8 +118,7 @@ end
 
 local session_dir = vim.fn.stdpath('state') .. '/sessions'
 
--- 'blank' is needed for oil: its windows are saved as named placeholders that oil
--- refills after loading. It also saves neo-tree's sidebar as an empty placeholder
+-- 'blank' saves neo-tree's sidebar as an empty placeholder
 -- named like "neo-tree filesystem [2]"; after loading, each placeholder is replaced
 -- by a real neo-tree showing the same source, in the same tab (below).
 -- 'globals' carries the tab names; 'terminal' keeps shpool:// shell windows.
