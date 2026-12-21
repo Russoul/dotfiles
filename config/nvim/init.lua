@@ -12,8 +12,10 @@ vim.cmd [[nnoremap <C-x>cf :e $MYVIMRC<CR>]]
 g.mapleader = '|'
 g.main_config_file_dir = os.getenv("HOME") .. "/.config/nvim"
 g.python3_host_prog = '/usr/bin/python3'
--- disable netrw at the very start of your init.lua
+-- Disable netrw and Neovim 0.13's built-in directory browser (dir.lua) at the very start:
+-- neo-tree owns directory buffers (see lua/neo-tree-setup.lua).
 g.loaded_netrwPlugin = 1
+g.loaded_nvim_dir_plugin = 1
 
 -- This setting helps to avoid encoding issues when
 -- writing unicode to clipboard (the `+` register)
@@ -105,8 +107,8 @@ require("lazy").setup({
     -- Nice directory tree view (switched off in favour of neo-tree; set enabled = true to bring it back)
     { 'kyazdani42/nvim-tree.lua',                       commit = '478c69c0fe253caea88de9c5e138bfa77395a59a', enabled = false },
     -- Sidebar file tree: project overview, git status, follows the current file, and
-    -- file operations (create, rename, move, copy, trash). Directory buffers (`nvim .`,
-    -- `:e dir`, `-`) are Neovim's built-in dir.lua; see lua/dir-setup.lua.
+    -- file operations (create, rename, move, copy, trash). Also owns directory buffers
+    -- (`nvim .`, `:e dir`) and `-`, both in the current window.
     {
       'nvim-neo-tree/neo-tree.nvim',
       branch = 'main',
@@ -525,10 +527,6 @@ vim.cmd [[nnoremap <silent> <C-w>t :ToggleTerm<CR>]]
 ------------  Nvim Tree ---------------
 -- Switched off (see the plugin spec); neo-tree replaces it, configured in lua/neo-tree-setup.lua.
 -- require('nvim-tree-setup')
-
-------------  Directory buffers ---------------
--- Neovim's built-in dir.lua: `-` opens the current file's directory, plus tab-cwd keys.
-require('dir-setup')
 
 ------------ LEAP -------------
 require('leap-setup')

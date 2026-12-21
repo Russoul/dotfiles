@@ -1,8 +1,9 @@
 -- neo-tree: a sidebar tree for project overview, and where file operations happen.
--- Directory buffers (`nvim .`, `:e dir`, `-`) are Neovim's read-only dir.lua (lua/dir-setup.lua).
+-- It also owns directory buffers: `nvim .`, `:e dir` and `-` open it in the current window
+-- (Neovim's built-in dir.lua and netrw are disabled in init.lua).
 --
 -- Keys inside the tree (? lists them all):
---   <CR>  open / expand            <BS>  go up a directory      .   make this the root
+--   <CR>  open / expand            <BS> or -   go up a directory   .   make this the root
 --   s     open in vsplit           S     open in split          t   open in new tab
 --   a     add file (end with / for a dir)    r rename    m move    c copy    p paste
 --   d     move to the macOS Trash (as oil did)   u undo it   U restore from trash
@@ -37,9 +38,19 @@ require('neo-tree').setup({
     },
   },
   filesystem = {
-    -- Neovim's dir.lua owns directory buffers (`:e dir`, `-`); neo-tree stays a sidebar.
-    -- `nvim <dir>` is the exception, handled below.
-    hijack_netrw_behavior = 'disabled',
+    window = {
+      mappings = {
+        -- Up a directory, as `-` was in oil and dir.lua listings.
+        ['-'] = 'navigate_up',
+      },
+    },
+    -- Directory buffers (`nvim .`, `:e dir`, sessions) become a tree in that window.
+    hijack_netrw_behavior = 'open_current',
+    -- The sidebar follows and sets the tab's cwd (:tcd). A tree in the current window
+    -- (`-`, `:e dir`) leaves every cwd alone, as dir.lua and oil did; with the default
+    -- "window" it would :lcd that window and shadow the tab's project root.
+    -- ("none" is documented in :h neo-tree; :checkhealth neo-tree's validator omits it.)
+    cwd_target = { sidebar = 'tab', current = 'none' },
     -- Highlight and reveal the current file as you move between buffers.
     follow_current_file = { enabled = true },
     -- Refresh on filesystem changes (e.g. edits made from a shell).
@@ -57,31 +68,23 @@ require('neo-tree').setup({
 
 -- Same key nvim-tree used.
 vim.keymap.set('n', '<C-b>', function()
-  -- Reveal only real files. For a shpool:// buffer, a dir.lua listing etc. neo-tree asks to change cwd,
+  -- Reveal only real files. For a shpool:// buffer, a terminal etc. neo-tree asks to change cwd,
   -- opens the split from that prompt's float without waiting for an answer, and the split
   -- dies with the float ("Invalid window id", then E95 on every later toggle in the tab).
   require('neo-tree.command').execute({ toggle = true, reveal = vim.bo.buftype == '' })
 end, { silent = true, desc = 'Neo-tree: toggle sidebar' })
 
--- `nvim <dir>` opens neo-tree on that directory beside an empty window, as neo-tree's
--- own netrw hijack would. Only at startup: that hijack would also take every later
--- directory buffer (`:e dir`, `-`) from dir.lua, so it stays disabled above.
-local startup_arg = vim.fn.argc() == 1 and vim.fn.argv(0) or nil
-if vim.v.vim_did_enter == 0 and startup_arg and vim.fn.isdirectory(startup_arg) == 1 then
-  local startup_dir = vim.fn.fnamemodify(startup_arg, ':p')
-  vim.api.nvim_create_autocmd('VimEnter', {
-    once = true,
-    desc = 'Open neo-tree for a directory argument',
-    callback = function()
-      -- After dir.lua's own VimEnter handler has turned the argument into a listing.
-      vim.schedule(function()
-        local dir_buf = vim.api.nvim_get_current_buf()
-        if vim.fn.isdirectory(vim.api.nvim_buf_get_name(dir_buf)) == 1 then
-          vim.cmd('enew')
-          pcall(vim.api.nvim_buf_delete, dir_buf, { force = true })
-        end
-        require('neo-tree.command').execute({ action = 'focus', source = 'filesystem', dir = startup_dir })
-      end)
-    end,
-  })
-end
+
+-- `-` (as in oil): the current file's directory as a tree in this window, cursor on the file.
+-- From a non-file buffer (terminal, shpool://, a tree) it opens the tab's cwd instead.
+vim.keymap.set('n', '-', function()
+  local file = vim.api.nvim_buf_get_name(0)
+  local args = { position = 'current', source = 'filesystem' }
+  if vim.bo.buftype == '' and file ~= '' then
+    args.dir = vim.fn.fnamemodify(file, ':p:h')
+    args.reveal_file = vim.fn.fnamemodify(file, ':p')
+  else
+    args.dir = vim.fn.getcwd(-1, 0)
+  end
+  require('neo-tree.command').execute(args)
+end, { silent = true, desc = "Neo-tree: open current file's directory here" })
