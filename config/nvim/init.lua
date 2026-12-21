@@ -622,8 +622,24 @@ require('idris2-setup')
 -- would normally load that from pack/*/start on its own, but lazy.nvim
 -- resets 'packpath', so the directory is added explicitly. The link is
 -- stable across reinstalls; only its target moves.
-vim.opt.rtp:append(vim.fn.stdpath("data") .. "/site/pack/nova/start/nova")
-require("nova").setup()
+--
+-- The link is not part of this config, so a fresh neovim install (or a
+-- `nix-collect-garbage`, since the link is not a GC root) leaves it
+-- missing or dangling. Warn and carry on rather than abort the rest of
+-- init.lua.
+local nova_plugin = vim.fn.stdpath("data") .. "/site/pack/nova/start/nova"
+if vim.fn.isdirectory(nova_plugin) == 1 then
+  vim.opt.rtp:append(nova_plugin)
+  require("nova").setup()
+else
+  vim.schedule(function()
+    vim.notify(
+      "Nova plugin not found at " .. nova_plugin .. ".\n"
+        .. "Install it from the Nova repo (main): nix run .#install-nvim-plugin",
+      vim.log.levels.WARN
+    )
+  end)
+end
 
 -- Carried over from the old nova-setup.lua, which was otherwise
 -- redundant. Delete these two if you would rather take the
