@@ -304,6 +304,7 @@ M.map = {
   {"downleft"     , "↲"},
   {"::"           , "∷"},
   {"pdif"         , "∂"},
+  {"int"          , "∫"},
   {"quot"         , "÷"},
 
   -- Brackets and bars
